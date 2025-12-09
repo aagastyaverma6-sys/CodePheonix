@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🔥 Code Phoenix — Cyberpunk AI IDE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="glass">
+    <div class="brand">
+      <h1>🔥 Code Phoenix</h1>
+      <span class="sub">Gemini 2.5 Flash — frontend-only demo</span>
+    </div>
+    <div class="actions">
+      <button id="saveBtn" class="btn">💾 Save</button>
+      <button id="downloadBtn" class="btn">⬇️ Download</button>
+      <select id="themeSelect" class="input">
+        <option value="dark" selected>Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="panel">
+      <h2 class="sectionTitle">Project prompt</h2>
+      <textarea id="promptInput" class="input">Build a responsive to-do app with localStorage, shortcuts, and clean architecture.</textarea>
+      <button id="sendPromptBtn" class="btn primary">Send prompt</button>
+
+      <h2 class="sectionTitle">Language</h2>
+      <select id="languageSelect" class="input">
+        <option value="javascript" selected>JavaScript</option>
+        <option value="python">Python</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="qbasic">QBasic</option>
+      </select>
+
+      <h2 class="sectionTitle">File name</h2>
+      <input id="filenameInput" class="input" value="main.js" />
+
+      <h2 class="sectionTitle">AI tools</h2>
+      <div class="tools">
+        <button id="generateBtn" class="btn grad">⚡ Generate</button>
+        <button id="fixBtn" class="btn grad">🛠 Fix</button>
+        <button id="explainBtn" class="btn grad">📖 Explain</button>
+        <button id="optimizeBtn" class="btn grad">🚀 Optimize</button>
+        <button id="testBtn" class="btn grad">🧪 Tests</button>
+        <button id="docBtn" class="btn grad">📑 Docs</button>
+        <button id="lintBtn" class="btn grad">🔍 Lint</button>
+        <button id="beautifyBtn" class="btn grad">🎨 Beautify</button>
+        <button id="packageBtn" class="btn grad">📦 Packages</button>
+        <button id="archBtn" class="btn grad">🧭 Architecture</button>
+      </div>
+    </aside>
+
+    <main id="editorArea" class="panel">
+      <div id="toolbar" class="toolbar gradBar">
+        <span id="status" class="status">Idle</span>
+        <div class="spacer"></div>
+        <button id="clearBtn" class="btn">🧹 Clear</button>
+        <button id="formatBtn" class="btn">✨ Format</button>
+        <button id="runBtn" class="btn">▶ Run (JS)</button>
+      </div>
+
+      <div class="editorFrame glow">
+        <textarea id="codeEditor">// Start coding — Code Phoenix will help.</textarea>
+      </div>
+    </main>
+
+    <aside id="chatPanel" class="panel">
+      <div class="chatHeader glass">
+        <h2>Chat with Code Phoenix</h2>
+        <span class="modelTag">Gemini 2.5 Flash</span>
+      </div>
+      <div id="messages" class="messages"></div>
+      <div class="chatInputRow">
+        <input id="chatInput" class="input" placeholder="Ask anything..." />
+        <button id="chatSendBtn" class="btn primary">Send</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="glass">
+    <span>© Aagastya — Code Phoenix IDE. Cyberpunk UI, QBasic support, and Gemini integration.</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
