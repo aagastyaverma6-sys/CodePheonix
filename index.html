@@ -1,91 +1,144 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <title>🔥 Code Phoenix — Cyberpunk AI IDE</title>
+  <title>Code Phoenix — Simple Web IDE</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A fast, simple web IDE with 35+ languages, live preview, AI help, and Liquid Glass UI." />
   <link rel="stylesheet" href="style.css" />
+  <script type="module" src="./lib/components.js"></script>
 </head>
 <body>
-  <header class="glass">
-    <div class="brand">
-      <h1>🔥 Code Phoenix</h1>
-      <span class="sub">Gemini 2.5 Flash — frontend-only demo</span>
-    </div>
-    <div class="actions">
-      <button id="saveBtn" class="btn">💾 Save</button>
-      <button id="downloadBtn" class="btn">⬇️ Download</button>
-      <select id="themeSelect" class="input">
-        <option value="dark" selected>Dark</option>
-        <option value="light">Light</option>
-      </select>
-    </div>
-  </header>
+  <!-- Ambient backdrop for real Liquid Glass refraction -->
+  <div class="stage" id="appStage" data-lg-backdrop>
+    <div class="ambient-bg" aria-hidden="true"></div>
 
-  <div class="layout">
-    <aside id="sidebar" class="panel">
-      <h2 class="sectionTitle">Project prompt</h2>
-      <textarea id="promptInput" class="input">Build a responsive to-do app with localStorage, shortcuts, and clean architecture.</textarea>
-      <button id="sendPromptBtn" class="btn primary">Send prompt</button>
+    <!-- Top Liquid Glass Bar -->
+    <header class="topbar">
+      <lg-panel class="topbar-panel" tone="dark" radius="20" refraction="22">
+        <div class="topbar-inner">
+          <div class="brand">
+            <span class="brand-logo" aria-hidden="true">🔥</span>
+            <div class="brand-text">
+              <h1>Code Phoenix</h1>
+              <span class="badge">Simple IDE</span>
+            </div>
+          </div>
 
-      <h2 class="sectionTitle">Language</h2>
-      <select id="languageSelect" class="input">
-        <option value="javascript" selected>JavaScript</option>
-        <option value="python">Python</option>
-        <option value="html">HTML</option>
-        <option value="css">CSS</option>
-        <option value="qbasic">QBasic</option>
-      </select>
+          <div class="controls-center">
+            <label class="sr-only" for="languageSelect">Language</label>
+            <select id="languageSelect" class="pill-select" title="Choose programming language"></select>
 
-      <h2 class="sectionTitle">File name</h2>
-      <input id="filenameInput" class="input" value="main.js" />
+            <label class="sr-only" for="filenameInput">File name</label>
+            <input id="filenameInput" class="pill-input" value="main.js" spellcheck="false" title="File name" />
+          </div>
 
-      <h2 class="sectionTitle">AI tools</h2>
-      <div class="tools">
-        <button id="generateBtn" class="btn grad">⚡ Generate</button>
-        <button id="fixBtn" class="btn grad">🛠 Fix</button>
-        <button id="explainBtn" class="btn grad">📖 Explain</button>
-        <button id="optimizeBtn" class="btn grad">🚀 Optimize</button>
-        <button id="testBtn" class="btn grad">🧪 Tests</button>
-        <button id="docBtn" class="btn grad">📑 Docs</button>
-        <button id="lintBtn" class="btn grad">🔍 Lint</button>
-        <button id="beautifyBtn" class="btn grad">🎨 Beautify</button>
-        <button id="packageBtn" class="btn grad">📦 Packages</button>
-        <button id="archBtn" class="btn grad">🧭 Architecture</button>
-      </div>
-    </aside>
+          <div class="actions">
+            <lg-button id="runBtn" tone="tinted" title="Run or Preview code (Ctrl+Enter)">▶ Run</lg-button>
+            <lg-button id="templateBtn" title="Load starter example">📄 Example</lg-button>
+            <lg-button id="downloadBtn" title="Download file">⬇ Save</lg-button>
+            <lg-button id="aiToggleBtn" title="Toggle AI Helper">✨ AI Help</lg-button>
 
-    <main id="editorArea" class="panel">
-      <div id="toolbar" class="toolbar gradBar">
-        <span id="status" class="status">Idle</span>
-        <div class="spacer"></div>
-        <button id="clearBtn" class="btn">🧹 Clear</button>
-        <button id="formatBtn" class="btn">✨ Format</button>
-        <button id="runBtn" class="btn">▶ Run (JS)</button>
-      </div>
+            <lg-segmented id="themeSegmented" value="dark" label="Theme">
+              <button value="dark">🌙</button>
+              <button value="light">☀️</button>
+            </lg-segmented>
+          </div>
+        </div>
+      </lg-panel>
+    </header>
 
-      <div class="editorFrame glow">
-        <textarea id="codeEditor">// Start coding — Code Phoenix will help.</textarea>
-      </div>
+    <!-- Main Simple Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Editor Card -->
+      <lg-panel class="editor-panel" tone="dark" radius="22" refraction="16">
+        <div class="panel-header">
+          <div class="file-tab">
+            <span class="dot" id="langDot"></span>
+            <span id="activeFileLabel">main.js</span>
+            <span class="lang-tag" id="activeLangLabel">JavaScript</span>
+          </div>
+          <div class="editor-tools">
+            <span id="statusText" class="status-pill">Ready</span>
+            <button id="copyBtn" class="mini-btn" title="Copy code">Copy</button>
+            <button id="formatBtn" class="mini-btn" title="Format / Indent">Format</button>
+            <button id="clearBtn" class="mini-btn" title="Clear editor">Clear</button>
+          </div>
+        </div>
+
+        <div class="editor-body">
+          <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+          <div class="code-stack">
+            <pre class="code-highlight" id="codeHighlight" aria-hidden="true"><code id="highlightCode"></code></pre>
+            <textarea
+              id="codeEditor"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="Start typing your code here..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <span id="cursorPos">Ln 1, Col 1</span>
+          <span id="charCount">0 chars</span>
+          <span class="shortcut-hint">Ctrl+Enter to Run · Tab to Indent</span>
+        </div>
+      </lg-panel>
+
+      <!-- Output / Live Preview Card -->
+      <lg-panel class="output-panel" id="outputPanel" tone="dark" radius="22" refraction="16">
+        <div class="panel-header">
+          <div class="output-tabs">
+            <span class="panel-title">Output</span>
+            <span id="runtimeBadge" class="lang-tag">Console</span>
+          </div>
+          <div class="editor-tools">
+            <button id="clearOutputBtn" class="mini-btn">Clear</button>
+          </div>
+        </div>
+
+        <div class="output-body">
+          <pre id="consoleOutput" class="console-output">Click "▶ Run" (or press Ctrl+Enter) to run your code.</pre>
+          <iframe id="previewFrame" class="preview-frame hidden" sandbox="allow-scripts allow-modals" title="Live Preview"></iframe>
+        </div>
+      </lg-panel>
+
+      <!-- Slide-over AI Helper Drawer (hidden by default for simplicity) -->
+      <aside id="aiDrawer" class="ai-drawer hidden" aria-label="AI Helper">
+        <lg-panel class="ai-panel" tone="dark" radius="22" refraction="24">
+          <div class="panel-header">
+            <div class="output-tabs">
+              <span class="panel-title">✨ AI Helper</span>
+              <span class="lang-tag">Gemini</span>
+            </div>
+            <button id="closeAiBtn" class="mini-btn" title="Close AI Helper">✕</button>
+          </div>
+
+          <div class="ai-quick-actions">
+            <button class="quick-chip" data-mode="generate">✨ Write from prompt</button>
+            <button class="quick-chip" data-mode="fix">🛠 Fix bugs</button>
+            <button class="quick-chip" data-mode="explain">💡 Explain simply</button>
+            <button class="quick-chip" data-mode="clean">🧹 Clean up</button>
+          </div>
+
+          <div id="messages" class="messages">
+            <div class="msg assistant">Hi! I'm Code Phoenix. Ask me to write, fix, or explain code in any language.</div>
+          </div>
+
+          <div class="ai-input-area">
+            <input id="chatInput" class="pill-input full" placeholder="Describe what you want to build or ask..." />
+            <lg-button id="chatSendBtn" tone="tinted">Send</lg-button>
+          </div>
+        </lg-panel>
+      </aside>
     </main>
 
-    <aside id="chatPanel" class="panel">
-      <div class="chatHeader glass">
-        <h2>Chat with Code Phoenix</h2>
-        <span class="modelTag">Gemini 2.5 Flash</span>
-      </div>
-      <div id="messages" class="messages"></div>
-      <div class="chatInputRow">
-        <input id="chatInput" class="input" placeholder="Ask anything..." />
-        <button id="chatSendBtn" class="btn primary">Send</button>
-      </div>
-    </aside>
+    <!-- Toast notification -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
   </div>
 
-  <footer class="glass">
-    <span>© Aagastya — Code Phoenix IDE. Cyberpunk UI, QBasic support, and Gemini integration.</span>
-  </footer>
-
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
