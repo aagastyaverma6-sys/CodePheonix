@@ -142,21 +142,33 @@ const LANGUAGES = [
 // =========================================
 const ui = {
   langSelect: document.getElementById("languageSelect"),
+  langPicker: document.getElementById("langPicker"),
+  langPickerBtn: document.getElementById("langPickerBtn"),
+  langPopover: document.getElementById("langPopover"),
+  langSearchInput: document.getElementById("langSearchInput"),
+  langList: document.getElementById("langList"),
+  pickerLangDot: document.getElementById("pickerLangDot"),
+  pickerLangLabel: document.getElementById("pickerLangLabel"),
   filename: document.getElementById("filenameInput"),
   editor: document.getElementById("codeEditor"),
   highlight: document.getElementById("highlightCode"),
   highlightPre: document.getElementById("codeHighlight"),
   lineNumbers: document.getElementById("lineNumbers"),
+  activeLineBg: document.getElementById("activeLineBg"),
   activeFileLabel: document.getElementById("activeFileLabel"),
   activeLangLabel: document.getElementById("activeLangLabel"),
   langDot: document.getElementById("langDot"),
   statusText: document.getElementById("statusText"),
+  statusDot: document.getElementById("statusDot"),
   cursorPos: document.getElementById("cursorPos"),
   charCount: document.getElementById("charCount"),
   consoleOutput: document.getElementById("consoleOutput"),
   previewFrame: document.getElementById("previewFrame"),
+  popoutPreviewBtn: document.getElementById("popoutPreviewBtn"),
+  copyOutputBtn: document.getElementById("copyOutputBtn"),
   runtimeBadge: document.getElementById("runtimeBadge"),
   workspace: document.getElementById("workspace"),
+  splitResizer: document.getElementById("splitResizer"),
   aiDrawer: document.getElementById("aiDrawer"),
   messages: document.getElementById("messages"),
   chatInput: document.getElementById("chatInput"),
@@ -169,6 +181,9 @@ const STORAGE_KEY = "code_phoenix_state_v2";
 
 let currentLang = LANGUAGES[0];
 let pyodideInstance = null;
+let editorFontSize = 13.5;
+let splitRatio = 0.61;
+let lastPreviewHtml = "";
 
 // =========================================
 // Helpers & Toast
@@ -237,19 +252,50 @@ function updateEditorView() {
   saveState();
 }
 
+let currentLineNum = 1;
+
+function updateActiveLinePosition() {
+  if (!ui.activeLineBg) return;
+  const lineH = editorFontSize * 1.6;
+  const y = (currentLineNum - 1) * lineH - ui.editor.scrollTop;
+  ui.activeLineBg.style.transform = `translateY(${y}px)`;
+}
+
 function updateCursorInfo() {
   const pos = ui.editor.selectionStart || 0;
   const before = ui.editor.value.slice(0, pos);
   const lines = before.split("\n");
-  const ln = lines.length;
+  currentLineNum = lines.length;
   const col = lines[lines.length - 1].length + 1;
-  ui.cursorPos.textContent = `Ln ${ln}, Col ${col}`;
+  ui.cursorPos.textContent = `Ln ${currentLineNum}, Col ${col}`;
+  updateActiveLinePosition();
 }
 
 function syncScroll() {
   ui.highlightPre.scrollTop = ui.editor.scrollTop;
   ui.highlightPre.scrollLeft = ui.editor.scrollLeft;
   ui.lineNumbers.scrollTop = ui.editor.scrollTop;
+  updateActiveLinePosition();
+}
+
+function setStatus(text, busy = false) {
+  ui.statusText.textContent = text;
+  if (ui.statusDot) {
+    ui.statusDot.classList.toggle("busy", busy);
+  }
+}
+
+function applyEditorFontSize(size) {
+  editorFontSize = Math.min(22, Math.max(11, size));
+  document.documentElement.style.setProperty("--editor-font-size", `${editorFontSize}px`);
+  updateActiveLinePosition();
+  saveState();
+}
+
+function applySplitRatio(ratio) {
+  splitRatio = Math.min(0.78, Math.max(0.28, ratio));
+  document.documentElement.style.setProperty("--split-left", splitRatio.toFixed(3));
+  document.documentElement.style.setProperty("--split-right", (1 - splitRatio).toFixed(3));
 }
 
 // =========================================
@@ -262,6 +308,63 @@ function populateLanguages() {
     opt.textContent = `${lang.name} (.${lang.ext})`;
     ui.langSelect.appendChild(opt);
   });
+  renderLangList("");
+}
+
+function renderLangList(query) {
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? LANGUAGES.filter(l => l.name.toLowerCase().includes(q) || l.ext.toLowerCase().includes(q) || l.id.includes(q))
+    : LANGUAGES;
+
+  ui.langList.innerHTML = "";
+  if (!filtered.length) {
+    const empty = document.createElement("li");
+    empty.className = "lang-empty";
+    empty.textContent = `No language matching "${query}"`;
+    ui.langList.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(lang => {
+    const li = document.createElement("li");
+    li.className = `lang-option${lang.id === currentLang.id ? " active" : ""}`;
+    li.setAttribute("role", "option");
+    li.setAttribute("data-id", lang.id);
+
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = lang.color;
+    dot.style.boxShadow = `0 0 6px ${lang.color}`;
+
+    const name = document.createElement("span");
+    name.textContent = lang.name;
+
+    const ext = document.createElement("span");
+    ext.className = "lang-option-ext";
+    ext.textContent = `.${lang.ext}`;
+
+    li.append(dot, name, ext);
+    li.addEventListener("click", () => {
+      setLanguage(lang.id, true);
+      closeLangPopover();
+      showToast(`Switched to ${lang.name}`);
+    });
+    ui.langList.appendChild(li);
+  });
+}
+
+function openLangPopover() {
+  ui.langPopover.classList.remove("hidden");
+  ui.langPickerBtn.setAttribute("aria-expanded", "true");
+  ui.langSearchInput.value = "";
+  renderLangList("");
+  setTimeout(() => ui.langSearchInput.focus(), 10);
+}
+
+function closeLangPopover() {
+  ui.langPopover.classList.add("hidden");
+  ui.langPickerBtn.setAttribute("aria-expanded", "false");
 }
 
 function setLanguage(langId, loadStarter = false) {
@@ -270,6 +373,12 @@ function setLanguage(langId, loadStarter = false) {
   ui.activeLangLabel.textContent = currentLang.name;
   ui.langDot.style.background = currentLang.color;
   ui.langDot.style.boxShadow = `0 0 8px ${currentLang.color}`;
+
+  if (ui.pickerLangDot && ui.pickerLangLabel) {
+    ui.pickerLangDot.style.background = currentLang.color;
+    ui.pickerLangDot.style.boxShadow = `0 0 8px ${currentLang.color}`;
+    ui.pickerLangLabel.textContent = `${currentLang.name} (.${currentLang.ext})`;
+  }
 
   const baseName = (ui.filename.value.split(".")[0] || "main").trim() || "main";
   const newFilename = currentLang.ext === "Dockerfile" ? "Dockerfile" : `${baseName}.${currentLang.ext}`;
@@ -307,7 +416,9 @@ function saveState() {
       lang: currentLang.id,
       filename: ui.filename.value,
       code: ui.editor.value,
-      theme: document.documentElement.getAttribute("data-theme") || "dark"
+      theme: document.documentElement.getAttribute("data-theme") || "dark",
+      fontSize: editorFontSize,
+      splitRatio
     }));
   } catch (_) {}
 }
@@ -316,11 +427,15 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
+      applyEditorFontSize(13.5);
+      applySplitRatio(0.61);
       setLanguage("javascript", true);
       return;
     }
     const state = JSON.parse(raw);
     if (state.theme) applyTheme(state.theme);
+    if (state.fontSize) applyEditorFontSize(Number(state.fontSize));
+    if (state.splitRatio) applySplitRatio(Number(state.splitRatio));
     setLanguage(state.lang || "javascript", false);
     if (state.filename) {
       ui.filename.value = state.filename;
@@ -337,15 +452,21 @@ function loadState() {
 // Built-in Runners + Cloud Runner (Piston + Judge0)
 // =========================================
 function showConsole(text) {
+  lastPreviewHtml = "";
   ui.previewFrame.classList.add("hidden");
   ui.consoleOutput.classList.remove("hidden");
   ui.consoleOutput.textContent = text;
+  if (ui.popoutPreviewBtn) ui.popoutPreviewBtn.classList.add("hidden");
+  if (ui.copyOutputBtn) ui.copyOutputBtn.classList.remove("hidden");
 }
 
 function showPreview(html) {
+  lastPreviewHtml = html;
   ui.consoleOutput.classList.add("hidden");
   ui.previewFrame.classList.remove("hidden");
   ui.previewFrame.srcdoc = html;
+  if (ui.popoutPreviewBtn) ui.popoutPreviewBtn.classList.remove("hidden");
+  if (ui.copyOutputBtn) ui.copyOutputBtn.classList.add("hidden");
 }
 
 function runJavaScript(code) {
@@ -555,7 +676,7 @@ async function runCloudLanguage(lang, code) {
 
 async function runCode() {
   const code = ui.editor.value;
-  ui.statusText.textContent = "Running...";
+  setStatus("Running...", true);
   const rt = currentLang.runtime;
 
   if (rt === "js") {
@@ -583,10 +704,10 @@ async function runCode() {
     showConsole(
       `ℹ️ ${currentLang.name} is a markup/config/hardware language.\n\n` +
       `• Your file is syntax-highlighted and auto-saved as "${ui.filename.value}".\n` +
-      `• Click "⬇ Save" to download it.`
+      `• Click "Save" to download it.`
     );
   }
-  ui.statusText.textContent = "Ready";
+  setStatus("Ready", false);
 }
 
 // =========================================
@@ -604,10 +725,90 @@ function applyTheme(theme) {
 // =========================================
 // AI Helper (Clean & Non-Intrusive)
 // =========================================
+function formatInlineMarkdown(text) {
+  const frag = document.createDocumentFragment();
+  const parts = text.split(/(`[^`]+`)/g);
+  parts.forEach(part => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+      const codeEl = document.createElement("code");
+      codeEl.textContent = part.slice(1, -1);
+      frag.appendChild(codeEl);
+    } else if (part) {
+      frag.appendChild(document.createTextNode(part));
+    }
+  });
+  return frag;
+}
+
 function addMsg(role, text) {
   const div = document.createElement("div");
   div.className = `msg ${role}`;
-  div.textContent = text;
+
+  if (role === "assistant") {
+    const blockRe = /```([a-zA-Z0-9+#-]*)\n([\s\S]*?)```/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = blockRe.exec(text)) !== null) {
+      const before = text.slice(lastIndex, match.index);
+      if (before.trim()) {
+        const p = document.createElement("span");
+        p.appendChild(formatInlineMarkdown(before));
+        div.appendChild(p);
+      }
+
+      const langLabel = match[1] || currentLang.name;
+      const codeBody = match[2].trimEnd();
+
+      const card = document.createElement("div");
+      card.className = "ai-code-card";
+
+      const header = document.createElement("div");
+      header.className = "ai-code-header";
+
+      const langSpan = document.createElement("span");
+      langSpan.textContent = langLabel;
+
+      const actions = document.createElement("div");
+      actions.className = "ai-code-actions";
+
+      const copyCodeBtn = document.createElement("button");
+      copyCodeBtn.className = "mini-btn icon-only";
+      copyCodeBtn.textContent = "Copy";
+      copyCodeBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(codeBody);
+        showToast("Copied snippet");
+      });
+
+      const applyBtn = document.createElement("button");
+      applyBtn.className = "mini-btn icon-only";
+      applyBtn.textContent = "Apply";
+      applyBtn.addEventListener("click", () => {
+        ui.editor.value = codeBody;
+        updateEditorView();
+        showToast("Applied AI code to editor");
+      });
+
+      actions.append(copyCodeBtn, applyBtn);
+      header.append(langSpan, actions);
+
+      const pre = document.createElement("pre");
+      pre.textContent = codeBody;
+
+      card.append(header, pre);
+      div.appendChild(card);
+      lastIndex = blockRe.lastIndex;
+    }
+
+    const tail = text.slice(lastIndex);
+    if (tail.trim() || lastIndex === 0) {
+      const p = document.createElement("span");
+      p.appendChild(formatInlineMarkdown(tail));
+      div.appendChild(p);
+    }
+  } else {
+    div.textContent = text;
+  }
+
   ui.messages.appendChild(div);
   ui.messages.scrollTop = ui.messages.scrollHeight;
 }
@@ -618,7 +819,7 @@ function extractCodeBlock(text) {
 }
 
 async function callGemini(prompt) {
-  ui.statusText.textContent = "Thinking...";
+  setStatus("Thinking...", true);
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
@@ -634,7 +835,7 @@ async function callGemini(prompt) {
   } catch (e) {
     return `❌ Network error: ${e.message}`;
   } finally {
-    ui.statusText.textContent = "Ready";
+    setStatus("Ready", false);
   }
 }
 
@@ -714,6 +915,33 @@ ui.editor.addEventListener("keydown", e => {
   }
 });
 
+// Searchable Language Picker Events
+ui.langPickerBtn.addEventListener("click", () => {
+  const isOpen = !ui.langPopover.classList.contains("hidden");
+  if (isOpen) closeLangPopover();
+  else openLangPopover();
+});
+
+ui.langSearchInput.addEventListener("input", e => {
+  renderLangList(e.target.value);
+});
+
+ui.langSearchInput.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeLangPopover();
+    ui.langPickerBtn.focus();
+  } else if (e.key === "Enter") {
+    const first = ui.langList.querySelector(".lang-option");
+    if (first) first.click();
+  }
+});
+
+document.addEventListener("click", e => {
+  if (!ui.langPicker.contains(e.target)) {
+    closeLangPopover();
+  }
+});
+
 ui.langSelect.addEventListener("change", () => {
   setLanguage(ui.langSelect.value, true);
   showToast(`Switched to ${currentLang.name}`);
@@ -723,6 +951,54 @@ ui.filename.addEventListener("input", () => {
   ui.activeFileLabel.textContent = ui.filename.value || "untitled";
   saveState();
 });
+
+// Font Size Controls
+document.getElementById("fontDownBtn").addEventListener("click", () => {
+  applyEditorFontSize(editorFontSize - 1);
+  showToast(`Font size: ${editorFontSize}px`);
+});
+
+document.getElementById("fontUpBtn").addEventListener("click", () => {
+  applyEditorFontSize(editorFontSize + 1);
+  showToast(`Font size: ${editorFontSize}px`);
+});
+
+// Drag Split Resizer
+if (ui.splitResizer) {
+  let dragging = false;
+  ui.splitResizer.addEventListener("mousedown", e => {
+    e.preventDefault();
+    dragging = true;
+    ui.splitResizer.classList.add("dragging");
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+  });
+
+  window.addEventListener("mousemove", e => {
+    if (!dragging) return;
+    const rect = ui.workspace.getBoundingClientRect();
+    const aiWidth = ui.aiDrawer.classList.contains("hidden") ? 0 : 352;
+    const usableWidth = rect.width - aiWidth;
+    if (usableWidth <= 0) return;
+    const ratio = (e.clientX - rect.left) / usableWidth;
+    applySplitRatio(ratio);
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    ui.splitResizer.classList.remove("dragging");
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
+    saveState();
+  });
+
+  ui.splitResizer.addEventListener("dblclick", () => {
+    applySplitRatio(0.61);
+    saveState();
+    showToast("Reset panel layout");
+  });
+}
 
 document.getElementById("runBtn").addEventListener("click", runCode);
 document.getElementById("templateBtn").addEventListener("click", () => {
@@ -743,7 +1019,7 @@ document.getElementById("downloadBtn").addEventListener("click", () => {
 
 document.getElementById("copyBtn").addEventListener("click", async () => {
   await navigator.clipboard.writeText(ui.editor.value);
-  showToast("Copied to clipboard");
+  showToast("Copied code to clipboard");
 });
 
 document.getElementById("formatBtn").addEventListener("click", () => {
@@ -764,6 +1040,22 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   ui.editor.value = "";
   updateEditorView();
 });
+
+if (ui.copyOutputBtn) {
+  ui.copyOutputBtn.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(ui.consoleOutput.textContent || "");
+    showToast("Copied output");
+  });
+}
+
+if (ui.popoutPreviewBtn) {
+  ui.popoutPreviewBtn.addEventListener("click", () => {
+    if (!lastPreviewHtml) return;
+    const blob = new Blob([lastPreviewHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+}
 
 document.getElementById("clearOutputBtn").addEventListener("click", () => {
   showConsole("");
