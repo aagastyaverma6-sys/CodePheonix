@@ -1,78 +1,138 @@
 // =========================================
-// Code Phoenix — Fast, Simple Web IDE
+// Code Phoenix — Fast, Simple Web IDE (65+ Languages)
 // =========================================
 
 const LANGUAGES = [
-  { id: "javascript", name: "JavaScript", ext: "js", color: "#facc15", runtime: "js",
+  { id: "javascript", name: "JavaScript", ext: "js", color: "#facc15", runtime: "js", piston: ["javascript", "18.15.0"], j0: 93,
     starter: `// Welcome to Code Phoenix! Press Ctrl+Enter or click Run.\nfunction greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("World"));\nconsole.log("2 + 2 =", 2 + 2);` },
-  { id: "python", name: "Python", ext: "py", color: "#38bdf8", runtime: "python",
+  { id: "python", name: "Python", ext: "py", color: "#38bdf8", runtime: "python", piston: ["python", "3.10.0"], j0: 71,
     starter: `# Python in Code Phoenix\ndef greet(name):\n    return f"Hello, {name}!"\n\nfor i in range(1, 4):\n    print(i, greet("Phoenix"))` },
   { id: "html", name: "HTML", ext: "html", color: "#fb923c", runtime: "html",
     starter: `<!doctype html>\n<html>\n<head>\n  <style>\n    body { font-family: system-ui; padding: 24px; background: #f8fafc; }\n    h1 { color: #0284c7; }\n  </style>\n</head>\n<body>\n  <h1>Hello from Code Phoenix!</h1>\n  <p>Edit this HTML and click Run to preview.</p>\n</body>\n</html>` },
   { id: "css", name: "CSS", ext: "css", color: "#60a5fa", runtime: "css",
     starter: `/* Live CSS Preview */\nbody {\n  font-family: system-ui, sans-serif;\n  display: grid;\n  place-items: center;\n  min-height: 80vh;\n  background: linear-gradient(135deg, #0ea5e9, #6366f1);\n  color: white;\n}\n\n.card {\n  padding: 24px 32px;\n  border-radius: 16px;\n  background: rgba(255, 255, 255, 0.16);\n  backdrop-filter: blur(10px);\n}` },
-  { id: "typescript", name: "TypeScript", ext: "ts", color: "#3b82f6", runtime: "info",
+  { id: "typescript", name: "TypeScript", ext: "ts", color: "#3b82f6", runtime: "cloud", piston: ["typescript", "5.0.3"], j0: 94,
     starter: `// TypeScript\ninterface User {\n  name: string;\n  level: number;\n}\n\nconst user: User = { name: "Alex", level: 1 };\nconsole.log(\`Welcome, \${user.name}!\`);` },
-  { id: "qbasic", name: "QBasic", ext: "bas", color: "#a78bfa", runtime: "qbasic",
+  { id: "c", name: "C", ext: "c", color: "#94a3b8", runtime: "cloud", piston: ["c", "10.2.0"], j0: 50,
+    starter: `#include <stdio.h>\n\nint main() {\n  printf("Hello, World!\\n");\n  return 0;\n}` },
+  { id: "cpp", name: "C++", ext: "cpp", color: "#6366f1", runtime: "cloud", piston: ["c++", "10.2.0"], j0: 54,
+    starter: `#include <iostream>\n\nint main() {\n  std::cout << "Hello, C++!" << std::endl;\n  return 0;\n}` },
+  { id: "csharp", name: "C#", ext: "cs", color: "#a855f7", runtime: "cloud", piston: ["csharp", "6.12.0"], j0: 51,
+    starter: `using System;\n\nclass Program {\n  static void Main() {\n    Console.WriteLine("Hello, C#!");\n  }\n}` },
+  { id: "java", name: "Java", ext: "java", color: "#f97316", runtime: "cloud", piston: ["java", "15.0.2"], j0: 62,
+    starter: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}` },
+  { id: "go", name: "Go", ext: "go", color: "#22d3ee", runtime: "cloud", piston: ["go", "1.16.2"], j0: 60,
+    starter: `package main\n\nimport "fmt"\n\nfunc main() {\n  fmt.Println("Hello, Go!")\n}` },
+  { id: "rust", name: "Rust", ext: "rs", color: "#fb7185", runtime: "cloud", piston: ["rust", "1.68.2"], j0: 73,
+    starter: `fn main() {\n  println!("Hello, Rust!");\n}` },
+  { id: "swift", name: "Swift", ext: "swift", color: "#f97316", runtime: "cloud", piston: ["swift", "5.3.3"], j0: 83,
+    starter: `let name = "Swift"\nprint("Hello, \\(name)!")` },
+  { id: "kotlin", name: "Kotlin", ext: "kt", color: "#8b5cf6", runtime: "cloud", piston: ["kotlin", "1.8.20"], j0: 78,
+    starter: `fun main() {\n  println("Hello, Kotlin!")\n}` },
+  { id: "ruby", name: "Ruby", ext: "rb", color: "#ef4444", runtime: "cloud", piston: ["ruby", "3.0.1"], j0: 72,
+    starter: `def greet(name)\n  "Hello, #{name}!"\nend\n\nputs greet("Ruby")` },
+  { id: "php", name: "PHP", ext: "php", color: "#818cf8", runtime: "cloud", piston: ["php", "8.2.3"], j0: 68,
+    starter: `<?php\n$name = "PHP";\necho "Hello, $name!\\n";\n?>` },
+  { id: "lua", name: "Lua", ext: "lua", color: "#38bdf8", runtime: "cloud", piston: ["lua", "5.4.4"], j0: 64,
+    starter: `local function greet(name)\n  return "Hello, " .. name .. "!"\nend\n\nprint(greet("Lua"))` },
+  { id: "r", name: "R", ext: "r", color: "#60a5fa", runtime: "cloud", piston: ["rscript", "4.1.1"], j0: 80,
+    starter: `nums <- c(1, 2, 3, 4, 5)\nprint(mean(nums))` },
+  { id: "perl", name: "Perl", ext: "pl", color: "#94a3b8", runtime: "cloud", piston: ["perl", "5.36.0"], j0: 85,
+    starter: `use strict;\nuse warnings;\nprint "Hello, Perl!\\n";` },
+  { id: "dart", name: "Dart", ext: "dart", color: "#2dd4bf", runtime: "cloud", piston: ["dart", "2.19.6"], j0: 90,
+    starter: `void main() {\n  print('Hello, Dart!');\n}` },
+  { id: "zig", name: "Zig", ext: "zig", color: "#fbbf24", runtime: "cloud", piston: ["zig", "0.10.1"],
+    starter: `const std = @import("std");\n\npub fn main() void {\n  std.debug.print("Hello, Zig!\\n", .{});\n}` },
+  { id: "scala", name: "Scala", ext: "scala", color: "#f87171", runtime: "cloud", piston: ["scala", "3.2.2"], j0: 81,
+    starter: `object Main extends App {\n  println("Hello, Scala!")\n}` },
+  { id: "haskell", name: "Haskell", ext: "hs", color: "#a78bfa", runtime: "cloud", piston: ["haskell", "9.0.1"], j0: 61,
+    starter: `main :: IO ()\nmain = putStrLn "Hello, Haskell!"` },
+  { id: "elixir", name: "Elixir", ext: "ex", color: "#c084fc", runtime: "cloud", piston: ["elixir", "1.11.3"], j0: 57,
+    starter: `IO.puts("Hello, Elixir!")` },
+  { id: "julia", name: "Julia", ext: "jl", color: "#34d399", runtime: "cloud", piston: ["julia", "1.8.5"],
+    starter: `println("Hello, Julia!")` },
+  { id: "bash", name: "Bash / Shell", ext: "sh", color: "#4ade80", runtime: "cloud", piston: ["bash", "5.2.0"], j0: 46,
+    starter: `#!/usr/bin/env bash\necho "Hello from Bash!"` },
+  { id: "powershell", name: "PowerShell", ext: "ps1", color: "#38bdf8", runtime: "cloud", piston: ["powershell", "7.1.4"],
+    starter: `Write-Host "Hello, PowerShell!"` },
+  { id: "sql", name: "SQL (SQLite)", ext: "sql", color: "#fbbf24", runtime: "cloud", piston: ["sqlite3", "3.36.0"], j0: 82,
+    starter: `CREATE TABLE users (id INT, name TEXT);\nINSERT INTO users VALUES (1, 'Alice'), (2, 'Bob');\nSELECT * FROM users;` },
+  { id: "qbasic", name: "QBasic", ext: "bas", color: "#a78bfa", runtime: "qbasic", j0: 47,
     starter: `REM Simple QBasic Program\nCLS\nPRINT "Welcome to QBasic!"\nFOR i = 1 TO 5\n  PRINT "Count:"; i\nNEXT i\nPRINT "Done!"` },
   { id: "xpp", name: "Xpp (X++)", ext: "xp", color: "#f472b6", runtime: "info",
-    starter: `// Xpp Language\nprint "Hello from Xpp!";\nlet x = 10;\nlet y = 20;\nprint x + y;` },
-  { id: "c", name: "C", ext: "c", color: "#94a3b8", runtime: "info",
-    starter: `#include <stdio.h>\n\nint main() {\n  printf("Hello, World!\\n");\n  return 0;\n}` },
-  { id: "cpp", name: "C++", ext: "cpp", color: "#6366f1", runtime: "info",
-    starter: `#include <iostream>\n\nint main() {\n  std::cout << "Hello, C++!" << std::endl;\n  return 0;\n}` },
-  { id: "csharp", name: "C#", ext: "cs", color: "#a855f7", runtime: "info",
-    starter: `using System;\n\nclass Program {\n  static void Main() {\n    Console.WriteLine("Hello, C#!");\n  }\n}` },
-  { id: "java", name: "Java", ext: "java", color: "#f97316", runtime: "info",
-    starter: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}` },
-  { id: "go", name: "Go", ext: "go", color: "#22d3ee", runtime: "info",
-    starter: `package main\n\nimport "fmt"\n\nfunc main() {\n  fmt.Println("Hello, Go!")\n}` },
-  { id: "rust", name: "Rust", ext: "rs", color: "#fb7185", runtime: "info",
-    starter: `fn main() {\n  println!("Hello, Rust!");\n}` },
-  { id: "swift", name: "Swift", ext: "swift", color: "#f97316", runtime: "info",
-    starter: `let name = "Swift"\nprint("Hello, \\(name)!")` },
-  { id: "kotlin", name: "Kotlin", ext: "kt", color: "#8b5cf6", runtime: "info",
-    starter: `fun main() {\n  println("Hello, Kotlin!")\n}` },
-  { id: "ruby", name: "Ruby", ext: "rb", color: "#ef4444", runtime: "info",
-    starter: `def greet(name)\n  "Hello, #{name}!"\nend\n\nputs greet("Ruby")` },
-  { id: "php", name: "PHP", ext: "php", color: "#818cf8", runtime: "info",
-    starter: `<?php\n$name = "PHP";\necho "Hello, $name!\\n";\n?>` },
-  { id: "lua", name: "Lua", ext: "lua", color: "#38bdf8", runtime: "info",
-    starter: `local function greet(name)\n  return "Hello, " .. name .. "!"\nend\n\nprint(greet("Lua"))` },
-  { id: "r", name: "R", ext: "r", color: "#60a5fa", runtime: "info",
-    starter: `nums <- c(1, 2, 3, 4, 5)\nprint(mean(nums))` },
-  { id: "perl", name: "Perl", ext: "pl", color: "#94a3b8", runtime: "info",
-    starter: `use strict;\nuse warnings;\nprint "Hello, Perl!\\n";` },
-  { id: "dart", name: "Dart", ext: "dart", color: "#2dd4bf", runtime: "info",
-    starter: `void main() {\n  print('Hello, Dart!');\n}` },
-  { id: "zig", name: "Zig", ext: "zig", color: "#fbbf24", runtime: "info",
-    starter: `const std = @import("std");\n\npub fn main() void {\n  std.debug.print("Hello, Zig!\\n", .{});\n}` },
-  { id: "scala", name: "Scala", ext: "scala", color: "#f87171", runtime: "info",
-    starter: `@main def hello(): Unit =\n  println("Hello, Scala!")` },
-  { id: "haskell", name: "Haskell", ext: "hs", color: "#a78bfa", runtime: "info",
-    starter: `main :: IO ()\nmain = putStrLn "Hello, Haskell!"` },
-  { id: "elixir", name: "Elixir", ext: "ex", color: "#c084fc", runtime: "info",
-    starter: `IO.puts("Hello, Elixir!")` },
-  { id: "julia", name: "Julia", ext: "jl", color: "#34d399", runtime: "info",
-    starter: `println("Hello, Julia!")` },
-  { id: "bash", name: "Bash / Shell", ext: "sh", color: "#4ade80", runtime: "info",
-    starter: `#!/usr/bin/env bash\necho "Hello from Bash!"` },
-  { id: "powershell", name: "PowerShell", ext: "ps1", color: "#38bdf8", runtime: "info",
-    starter: `Write-Host "Hello, PowerShell!"` },
-  { id: "sql", name: "SQL", ext: "sql", color: "#fbbf24", runtime: "info",
-    starter: `SELECT id, name, email\nFROM users\nWHERE active = 1\nORDER BY name ASC;` },
+    starter: `// Xpp Language\nprint("Hello from Xpp!");\nlet x = 10;\nlet y = 20;\nprint(x + y);` },
+  { id: "assembly", name: "Assembly (NASM)", ext: "asm", color: "#94a3b8", runtime: "cloud", piston: ["nasm", "2.15.5"], j0: 45,
+    starter: `section .data\n  msg db "Hello, Assembly!", 10\nsection .text\n  global _start\n_start:\n  mov rax, 1\n  mov rdi, 1\n  mov rsi, msg\n  mov rdx, 17\n  syscall\n  mov rax, 60\n  xor rdi, rdi\n  syscall` },
+  { id: "brainfuck", name: "Brainfuck", ext: "bf", color: "#f472b6", runtime: "cloud", piston: ["brainfuck", "2.7.3"],
+    starter: `++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.` },
+  { id: "clojure", name: "Clojure", ext: "clj", color: "#34d399", runtime: "cloud", piston: ["clojure", "1.10.3"], j0: 86,
+    starter: `(println "Hello, Clojure!")` },
+  { id: "cobol", name: "COBOL", ext: "cob", color: "#60a5fa", runtime: "cloud", piston: ["cobol", "3.1.2"], j0: 77,
+    starter: `       IDENTIFICATION DIVISION.\n       PROGRAM-ID. HELLO.\n       PROCEDURE DIVISION.\n           DISPLAY "Hello, COBOL!".\n           STOP RUN.` },
+  { id: "coffeescript", name: "CoffeeScript", ext: "coffee", color: "#fbbf24", runtime: "cloud", piston: ["coffeescript", "2.5.1"],
+    starter: `greet = (name) -> "Hello, #{name}!"\nconsole.log greet "CoffeeScript"` },
+  { id: "crystal", name: "Crystal", ext: "cr", color: "#cbd5e1", runtime: "cloud", piston: ["crystal", "0.36.1"],
+    starter: `puts "Hello, Crystal!"` },
+  { id: "d", name: "D", ext: "d", color: "#ef4444", runtime: "cloud", piston: ["d", "10.2.0"],
+    starter: `import std.stdio;\nvoid main() {\n  writeln("Hello, D!");\n}` },
+  { id: "erlang", name: "Erlang", ext: "erl", color: "#fb7185", runtime: "cloud", piston: ["erlang", "23.0.0"], j0: 58,
+    starter: `-module(main).\n-export([main/0]).\nmain() -> io:fwrite("Hello, Erlang!~n").` },
+  { id: "fsharp", name: "F#", ext: "fs", color: "#38bdf8", runtime: "cloud", piston: ["fsharp.net", "5.0.201"], j0: 87,
+    starter: `printfn "Hello, F#!"` },
+  { id: "fortran", name: "Fortran", ext: "f90", color: "#818cf8", runtime: "cloud", piston: ["fortran", "10.2.0"], j0: 59,
+    starter: `program hello\n  print *, "Hello, Fortran!"\nend program hello` },
+  { id: "groovy", name: "Groovy", ext: "groovy", color: "#22d3ee", runtime: "cloud", piston: ["groovy", "3.0.7"], j0: 88,
+    starter: `println "Hello, Groovy!"` },
+  { id: "nim", name: "Nim", ext: "nim", color: "#fbbf24", runtime: "cloud", piston: ["nim", "1.6.2"],
+    starter: `echo "Hello, Nim!"` },
+  { id: "ocaml", name: "OCaml", ext: "ml", color: "#fb923c", runtime: "cloud", piston: ["ocaml", "4.12.0"], j0: 65,
+    starter: `print_endline "Hello, OCaml!"` },
+  { id: "octave", name: "Octave / MATLAB", ext: "m", color: "#f97316", runtime: "cloud", piston: ["octave", "6.2.0"], j0: 66,
+    starter: `x = [1, 2, 3, 4, 5];\ndisp(mean(x));` },
+  { id: "pascal", name: "Pascal", ext: "pas", color: "#60a5fa", runtime: "cloud", piston: ["pascal", "3.2.2"], j0: 67,
+    starter: `program Hello;\nbegin\n  writeln('Hello, Pascal!');\nend.` },
+  { id: "prolog", name: "Prolog", ext: "pl", color: "#a855f7", runtime: "cloud", piston: ["prolog", "8.2.4"], j0: 69,
+    starter: `:- initialization(main).\nmain :- write('Hello, Prolog!'), nl, halt.` },
+  { id: "racket", name: "Racket", ext: "rkt", color: "#ef4444", runtime: "cloud", piston: ["racket", "8.3.0"],
+    starter: `#lang racket\n(displayln "Hello, Racket!")` },
+  { id: "scheme", name: "Scheme", ext: "scm", color: "#c084fc", runtime: "cloud",
+    starter: `(display "Hello, Scheme!")\n(newline)` },
+  { id: "v", name: "V (Vlang)", ext: "v", color: "#38bdf8", runtime: "cloud", piston: ["vlang", "0.3.3"],
+    starter: `fn main() {\n  println('Hello, V!')\n}` },
+  { id: "awk", name: "AWK", ext: "awk", color: "#4ade80", runtime: "cloud", piston: ["awk", "5.1.0"],
+    starter: `BEGIN { print "Hello, AWK!" }` },
+  { id: "lisp", name: "Common Lisp", ext: "lisp", color: "#a78bfa", runtime: "cloud", piston: ["lisp", "2.1.2"], j0: 55,
+    starter: `(format t "Hello, Common Lisp!~%")` },
+  { id: "tcl", name: "Tcl", ext: "tcl", color: "#2dd4bf", runtime: "cloud",
+    starter: `puts "Hello, Tcl!"` },
+  { id: "smalltalk", name: "Smalltalk", ext: "st", color: "#818cf8", runtime: "cloud", piston: ["smalltalk", "3.2.5"],
+    starter: `Transcript show: 'Hello, Smalltalk!'; cr.` },
+  { id: "forth", name: "Forth", ext: "fs", color: "#fbbf24", runtime: "cloud", piston: ["forth", "0.7.3"],
+    starter: `." Hello, Forth!" CR BYE` },
+  { id: "ada", name: "Ada", ext: "adb", color: "#34d399", runtime: "cloud",
+    starter: `with Ada.Text_IO;\nprocedure Hello is\nbegin\n  Ada.Text_IO.Put_Line("Hello, Ada!");\nend Hello;` },
+  { id: "verilog", name: "Verilog", ext: "v", color: "#22d3ee", runtime: "info",
+    starter: `module hello;\n  initial begin\n    $display("Hello, Verilog!");\n    $finish;\n  end\nendmodule` },
+  { id: "odin", name: "Odin", ext: "odin", color: "#3b82f6", runtime: "info",
+    starter: `package main\nimport "core:fmt"\nmain :: proc() {\n  fmt.println("Hello, Odin!")\n}` },
+  { id: "mojo", name: "Mojo", ext: "mojo", color: "#f97316", runtime: "info",
+    starter: `fn main():\n  print("Hello, Mojo!")` },
   { id: "json", name: "JSON", ext: "json", color: "#34d399", runtime: "json",
-    starter: `{\n  "app": "Code Phoenix",\n  "simple": true,\n  "languages": 36\n}` },
+    starter: `{\n  "app": "Code Phoenix",\n  "simple": true,\n  "languages": 65\n}` },
   { id: "yaml", name: "YAML", ext: "yaml", color: "#f472b6", runtime: "info",
-    starter: `app: Code Phoenix\nversion: 2.0\nfeatures:\n  - fast\n  - simple\n  - liquid-glass` },
+    starter: `app: Code Phoenix\nversion: 2.1\nfeatures:\n  - fast\n  - simple\n  - 65+ languages` },
   { id: "toml", name: "TOML", ext: "toml", color: "#fb923c", runtime: "info",
-    starter: `[package]\nname = "code-phoenix"\nversion = "2.0.0"` },
+    starter: `[package]\nname = "code-phoenix"\nversion = "2.1.0"` },
   { id: "markdown", name: "Markdown", ext: "md", color: "#cbd5e1", runtime: "markdown",
-    starter: `# Code Phoenix\n\nA **simple**, fast IDE for everyone.\n\n- Zero clutter\n- 35+ languages\n- Liquid Glass UI` },
+    starter: `# Code Phoenix\n\nA **simple**, fast IDE for everyone.\n\n- Zero clutter\n- 65+ languages\n- Liquid Glass UI` },
   { id: "svg", name: "SVG", ext: "svg", color: "#fbbf24", runtime: "svg",
     starter: `<svg width="240" height="140" viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg">\n  <rect width="240" height="140" rx="20" fill="#0ea5e9"/>\n  <circle cx="120" cy="70" r="38" fill="#fef08a"/>\n</svg>` },
   { id: "xml", name: "XML", ext: "xml", color: "#fb923c", runtime: "info",
     starter: `<?xml version="1.0" encoding="UTF-8"?>\n<message>\n  <text>Hello, XML!</text>\n</message>` },
+  { id: "graphql", name: "GraphQL", ext: "graphql", color: "#f472b6", runtime: "info",
+    starter: `type User {\n  id: ID!\n  name: String!\n}\n\ntype Query {\n  me: User\n}` },
+  { id: "latex", name: "LaTeX", ext: "tex", color: "#34d399", runtime: "info",
+    starter: `\\documentclass{article}\n\\begin{document}\nHello, \\LaTeX!\n\\end{document}` },
   { id: "dockerfile", name: "Dockerfile", ext: "Dockerfile", color: "#38bdf8", runtime: "info",
     starter: `FROM node:22-alpine\nWORKDIR /app\nCOPY . .\nCMD ["node", "index.js"]` }
 ];
@@ -139,7 +199,7 @@ const KEYWORDS = new Set([
   "package", "func", "interface", "type", "SELECT", "FROM", "WHERE", "ORDER", "BY",
   "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE",
   "PRINT", "LET", "CLS", "REM", "IF", "THEN", "ELSE", "FOR", "TO", "STEP", "NEXT", "GOTO",
-  "echo", "local", "end", "puts", "println", "printf"
+  "echo", "local", "end", "puts", "println", "printf", "begin", "program", "module"
 ]);
 
 function escapeHtml(str) {
@@ -147,7 +207,6 @@ function escapeHtml(str) {
 }
 
 function highlightSyntax(code) {
-  // Single-pass tokenizer: comments | strings | tags | numbers | identifiers/keywords
   const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|--[^\n]*|\bREM\b[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(&lt;\/?[a-zA-Z0-9-]+(?:\s[^&gt;]*)?\/?&gt;)|(\b\d+(?:\.\d+)?\b)|(\b[a-zA-Z_][a-zA-Z0-9_]*\b)/g;
 
   const escaped = escapeHtml(code);
@@ -236,7 +295,8 @@ function updateRuntimeBadge() {
     python: "Python (Pyodide)",
     qbasic: "QBasic VM",
     json: "JSON Validator",
-    info: "Check & Guide"
+    cloud: "Cloud Runner",
+    info: "Editor / Save"
   };
   ui.runtimeBadge.textContent = labels[rt] || "Console";
 }
@@ -274,7 +334,7 @@ function loadState() {
 }
 
 // =========================================
-// Built-in Runners (JS, HTML, CSS, SVG, MD, JSON, QBasic, Python)
+// Built-in Runners + Cloud Runner (Piston + Judge0)
 // =========================================
 function showConsole(text) {
   ui.previewFrame.classList.add("hidden");
@@ -438,6 +498,61 @@ sys.stderr = io.StringIO()
   }
 }
 
+async function runCloudLanguage(lang, code) {
+  const needsInput = /\b(input|scanf|cin\s*>>|Scanner|readline|gets|read_line|fmt\.Scan|stdin)\b/.test(code);
+  const stdin = needsInput ? (window.prompt(`Enter program input (stdin) for ${lang.name}:`) || "") : "";
+
+  showConsole(`⏳ Running ${lang.name}...`);
+
+  // 1. Try Piston API (free, no key required)
+  if (lang.piston) {
+    try {
+      const res = await fetch("https://emkc.org/api/v2/piston/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language: lang.piston[0],
+          version: lang.piston[1],
+          files: [{ name: ui.filename.value || `main.${lang.ext}`, content: code }],
+          stdin
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const compileErr = data.compile?.stderr || data.compile?.output || "";
+        const out = data.run?.stdout || "";
+        const err = data.run?.stderr || "";
+        const combined = [compileErr && `⚠️ Compile:\n${compileErr}`, out, err && `❌ Error:\n${err}`].filter(Boolean).join("\n");
+        showConsole(combined.trim() || "✅ Finished (no output).");
+        return;
+      }
+    } catch (_) {}
+  }
+
+  // 2. Fallback to Judge0 CE
+  if (lang.j0) {
+    try {
+      const res = await fetch("https://ce.judge0.com/submissions/?base64_encoded=false&wait=true", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source_code: code, language_id: lang.j0, stdin })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const combined = [data.compile_output, data.stdout, data.stderr].filter(Boolean).join("\n");
+        showConsole(combined.trim() || `✅ ${data.status?.description || "Finished"} (no output).`);
+        return;
+      }
+    } catch (_) {}
+  }
+
+  showConsole(
+    `⚠️ Cloud runner unavailable right now for ${lang.name}.\n\n` +
+    `• Your code is auto-saved as "${ui.filename.value}".\n` +
+    `• Click "⬇ Save" to download and run locally.`
+  );
+}
+
 async function runCode() {
   const code = ui.editor.value;
   ui.statusText.textContent = "Running...";
@@ -462,11 +577,13 @@ async function runCode() {
     runQBasic(code);
   } else if (rt === "python") {
     await runPython(code);
+  } else if (rt === "cloud") {
+    await runCloudLanguage(currentLang, code);
   } else {
     showConsole(
-      `ℹ️ ${currentLang.name} is a compiled/local language.\n\n` +
-      `• Your code is syntax-highlighted and auto-saved as "${ui.filename.value}".\n` +
-      `• Click "⬇ Save" to download it and run locally, or open "✨ AI Help" to trace or explain it!`
+      `ℹ️ ${currentLang.name} is a markup/config/hardware language.\n\n` +
+      `• Your file is syntax-highlighted and auto-saved as "${ui.filename.value}".\n` +
+      `• Click "⬇ Save" to download it.`
     );
   }
   ui.statusText.textContent = "Ready";
@@ -561,6 +678,8 @@ ui.editor.addEventListener("scroll", syncScroll);
 ui.editor.addEventListener("click", updateCursorInfo);
 ui.editor.addEventListener("keyup", updateCursorInfo);
 
+const AUTO_PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
+
 ui.editor.addEventListener("keydown", e => {
   if (e.key === "Tab") {
     e.preventDefault();
@@ -568,6 +687,26 @@ ui.editor.addEventListener("keydown", e => {
     const end = ui.editor.selectionEnd;
     ui.editor.value = ui.editor.value.slice(0, start) + "  " + ui.editor.value.slice(end);
     ui.editor.selectionStart = ui.editor.selectionEnd = start + 2;
+    updateEditorView();
+  } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    const start = ui.editor.selectionStart;
+    const end = ui.editor.selectionEnd;
+    const before = ui.editor.value.slice(0, start);
+    const lineStart = before.lastIndexOf("\n") + 1;
+    const curLine = before.slice(lineStart);
+    const indent = (curLine.match(/^(\s*)/) || ["", ""])[1];
+    const extra = /[{(:]\s*$/.test(curLine.trim()) ? "  " : "";
+    const insert = "\n" + indent + extra;
+    ui.editor.value = before + insert + ui.editor.value.slice(end);
+    ui.editor.selectionStart = ui.editor.selectionEnd = start + insert.length;
+    updateEditorView();
+  } else if (AUTO_PAIRS[e.key] && ui.editor.selectionStart === ui.editor.selectionEnd) {
+    const start = ui.editor.selectionStart;
+    const close = AUTO_PAIRS[e.key];
+    e.preventDefault();
+    ui.editor.value = ui.editor.value.slice(0, start) + e.key + close + ui.editor.value.slice(start);
+    ui.editor.selectionStart = ui.editor.selectionEnd = start + 1;
     updateEditorView();
   } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();
@@ -616,7 +755,6 @@ document.getElementById("formatBtn").addEventListener("click", () => {
       return;
     } catch (_) {}
   }
-  // Trim trailing whitespace per line
   ui.editor.value = ui.editor.value.split("\n").map(l => l.replace(/\s+$/, "")).join("\n");
   updateEditorView();
   showToast("Cleaned whitespace");
